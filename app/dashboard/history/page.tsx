@@ -383,16 +383,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import PDFSchemaModal from "@/components/historyExtractionModal"
 
 interface ExtractionHistory {
   _id: string
   filename: string
-  original_filename: string
+  fileLink: string
   extracted_data: any
   schema_used?: string
   extraction_date: string
   file_size: number
-  status: "success" | "failed"
+  // status: "success" | "failed"
   organization_id?: string
 }
 
@@ -402,6 +403,7 @@ export default function HistoryPage() {
   const [selectedExtraction, setSelectedExtraction] =
     useState<ExtractionHistory | null>(null)
   const [currentOrgId, setCurrentOrgId] = useState<string | null>(null)
+  const [isOpen, setIsOpen] = useState(false)
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -472,7 +474,7 @@ export default function HistoryPage() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = `${extraction.original_filename.replace(".pdf", "")}.json`
+    a.download = `${extraction.filename.replace(".pdf", "")}.json`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
@@ -532,9 +534,9 @@ export default function HistoryPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6">
         {/* History List */}
-        <div className="lg:col-span-2">
+        <div className="col-span-1">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
@@ -557,7 +559,7 @@ export default function HistoryPage() {
                     <TableRow>
                       <TableHead>File</TableHead>
                       <TableHead>Date</TableHead>
-                      <TableHead>Status</TableHead>
+                      {/* <TableHead>Status</TableHead> */}
                       <TableHead>Size</TableHead>
                       <TableHead>Actions</TableHead>
                     </TableRow>
@@ -576,14 +578,14 @@ export default function HistoryPage() {
                           <div className="flex items-center space-x-2">
                             <FileText className="h-4 w-4" />
                             <span className="text-sm font-medium">
-                              {extraction.original_filename}
+                              {extraction.filename}
                             </span>
                           </div>
                         </TableCell>
                         <TableCell className="text-sm text-gray-600">
                           {formatDate(extraction.extraction_date)}
                         </TableCell>
-                        <TableCell>
+                        {/* <TableCell>
                           <span
                             className={`rounded-full px-2 py-1 text-xs ${
                               extraction.status === "success"
@@ -593,7 +595,7 @@ export default function HistoryPage() {
                           >
                             {extraction.status}
                           </span>
-                        </TableCell>
+                        </TableCell> */}
                         <TableCell className="text-sm text-gray-600">
                           {formatFileSize(extraction.file_size)}
                         </TableCell>
@@ -602,11 +604,14 @@ export default function HistoryPage() {
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => setSelectedExtraction(extraction)}
+                              onClick={() => {
+                                setSelectedExtraction(extraction)
+                                setIsOpen(true)
+                              }}
                             >
                               <Eye className="h-3 w-3" />
                             </Button>
-                            {extraction.status === "success" && (
+                            {/* {extraction.status === "success" && ( */}
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -614,7 +619,7 @@ export default function HistoryPage() {
                               >
                                 <Download className="h-3 w-3" />
                               </Button>
-                            )}
+                            {/* )} */}
                             <Button
                               size="sm"
                               variant="outline"
@@ -634,7 +639,7 @@ export default function HistoryPage() {
         </div>
 
         {/* Selected Extraction Details */}
-        <div className="lg:col-span-1">
+        {/* <div className="lg:col-span-1">
           {selectedExtraction ? (
             <Card>
               <CardHeader>
@@ -643,7 +648,7 @@ export default function HistoryPage() {
                   <span>Extraction Details</span>
                 </CardTitle>
                 <CardDescription>
-                  {selectedExtraction.original_filename}
+                  {selectedExtraction.filename}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -725,7 +730,14 @@ export default function HistoryPage() {
               </CardContent>
             </Card>
           )}
-        </div>
+        </div> */}
+
+        <PDFSchemaModal
+          pdfUrl={selectedExtraction?.fileLink}
+          schemaResult={selectedExtraction?.extracted_data}
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+        />
       </div>
     </div>
   )

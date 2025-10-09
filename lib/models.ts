@@ -425,13 +425,13 @@ export interface ExtractionHistory {
   auth0_user_id: string
   organization_id?: string
   filename: string
-  original_filename: string
+  fileLink: string
   extracted_data: any
   schema_used?: string
   extraction_date: Date
   file_size: number
   processing_time_ms?: number
-  status: "success" | "failed"
+  // status: "success" | "failed"
   error_message?: string
 }
 
@@ -464,12 +464,12 @@ export class ExtractionHistoryService {
     auth0_user_id: string
     organization_id?: string
     filename: string
-    original_filename: string
+    fileLink: string
     extracted_data: any
     schema_used?: string
     file_size: number
     processing_time_ms?: number
-    status: "success" | "failed"
+    // status: "success" | "failed"
     error_message?: string
   }): Promise<ExtractionHistory> {
     try {
@@ -481,12 +481,12 @@ export class ExtractionHistoryService {
         auth0_user_id: extractionData.auth0_user_id,
         organization_id: extractionData.organization_id,
         filename: extractionData.filename,
-        original_filename: extractionData.original_filename,
+        fileLink: extractionData.fileLink,
         extracted_data: extractionData.extracted_data,
         schema_used: extractionData.schema_used,
         extraction_date: now,
         file_size: extractionData.file_size,
-        status: extractionData.status,
+        // status: extractionData.status,
       }
 
       const result = await collection.insertOne(extraction)
