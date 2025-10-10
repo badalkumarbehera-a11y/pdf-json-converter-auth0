@@ -1,0 +1,60 @@
+@startuml PDF_to_JSON_Extraction_Flow
+
+' === Participants ===
+actor User
+participant "app/page.tsx" as Page
+participant "lib/auth0.ts (Onboarding client)" as Onboarding
+participant "lib/auth0.ts (App client)" as AppClient
+participant "lib/auth0.ts (Management client)" as Management
+
+' === Signup Flow ===
+User -> Page: Visit homepage (/)
+Page -> AppClient: Check session for existing account
+AppClient --> Page: return null
+
+== Signup flow for new user ==
+Page --> User: Show landing page with email input
+User -> Page: Enter email (/onboarding/signup?login_hint=email)
+Page -> Onboarding: GET request (Signup)
+Onboarding --> Page: Return signup form with prefilled email
+Page --> User: Show signup form
+User -> Page: Provide password
+Page -> Onboarding: Send email, password
+Onboarding --> Page: Redirect to /onboarding/callback with auth code
+Page -> Onboarding: Exchange code for tokens
+Onboarding --> Page: Return refresh and access tokens
+Page -> Page: Create session cookies
+Page --> User: Redirect to dashboard (/dashboard)
+Page -> AppClient: Check session
+Page -> Management: Get user organization
+Management --> Page: No organization found
+Page --> User: Show organization creation form
+Page -> Onboarding: Check email verification
+Onboarding --> Page: Email verification required
+Page --> User: Show email verification page
+User -> User: Verify email
+Page --> User: Show organization creation form
+User -> Page: Provide organization name
+Page -> Onboarding: /onboarding/create
+Onboarding --> Page: Organization created
+Page --> User: Redirect to dashboard
+
+' === Login Flow ===
+== Login Flow ==
+User -> Page: Visit homepage (/)
+Page -> AppClient: Check user session
+AppClient --> Page: No existing session
+Page --> User: Show landing page with login button
+User -> Page: Click login
+Page -> Onboarding: GET request to handleAuth
+Onboarding --> Page: Redirect to Auth0 Universal Login
+Onboarding --> User: Show Universal Login Page
+User -> Onboarding: Enter email and password
+Onboarding -> Onboarding: Validate credentials
+Onboarding --> Page: Redirect to /api/auth/callback
+Page -> Onboarding: Exchange code for tokens
+Onboarding --> Page: Return access and refresh tokens
+Page -> Page: Create session cookies
+Page --> User: Redirect to /dashboard
+
+@enduml

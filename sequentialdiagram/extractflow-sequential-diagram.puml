@@ -1,0 +1,29 @@
+
+@startuml PDF_to_JSON_Extraction_Flow
+
+actor User
+participant "page.tsx" as Page
+participant "extract api" as API
+participant "agent.ts" as Agent
+participant "LandingExtraction.ts" as Landing
+participant "OpenAI Agent" as OpenAI
+participant "Cloudinary (agent.ts)" as Cloudinary
+participant "MongoDB (agent.ts)" as MongoDB
+
+User -> Page : Provide PDF and Schema
+Page -> API : POST /api/extract
+API -> Agent : processPDFWithSchema(file, schema, organizationId)
+Agent -> Landing : Send fileBuffer for PDF processing
+Landing -> Landing : Extract markdown from PDF
+Agent <- Landing : Return extracted markdown
+Agent -> OpenAI : Process markdown with schema instructions
+OpenAI -> OpenAI : Generate structured JSON from document
+Agent <- OpenAI : Return structured JSON result
+API <- Agent : Return cleaned JSON
+Page <- API : Receive result data
+Page -> Cloudinary : Upload PDF file
+Page <- Cloudinary : Return public file URL
+Page -> MongoDB : Save extraction history with file URL
+User <- Page : Redirect to /dashboard/result
+
+@enduml
